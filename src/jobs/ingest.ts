@@ -1,0 +1,1 @@
+export { ingestWorkspace } from "@/connectors";

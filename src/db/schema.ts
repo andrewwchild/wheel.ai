@@ -1,0 +1,182 @@
+import {
+  index,
+  jsonb,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core";
+import { relations } from "drizzle-orm";
+
+export const users = pgTable("users", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  email: text("email").notNull().unique(),
+  name: text("name"),
+  image: text("image"),
+  githubUserId: text("github_user_id").unique(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const workspaces = pgTable("workspaces", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: text("name").notNull(),
+  slug: text("slug").notNull().unique(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const workspaceMembers = pgTable(
+  "workspace_members",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    workspaceId: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    role: text("role").notNull().default("member"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("workspace_members_workspace_user_idx").on(table.workspaceId, table.userId),
+  ],
+);
+
+export const connections = pgTable(
+  "connections",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    workspaceId: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    provider: text("provider").notNull(),
+    encryptedAccessToken: text("encrypted_access_token"),
+    encryptedRefreshToken: text("encrypted_refresh_token"),
+    metadata: jsonb("metadata").$type<Record<string, unknown>>().notNull().default({}),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("connections_workspace_provider_idx").on(table.workspaceId, table.provider),
+    index("connections_provider_idx").on(table.provider),
+  ],
+);
+
+export const features = pgTable(
+  "features",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    workspaceId: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    source: text("source").notNull(),
+    externalId: text("external_id").notNull(),
+    title: text("title").notNull(),
+    summary: text("summary"),
+    status: text("status").notNull(),
+    sourceUrl: text("source_url"),
+    shippedAt: timestamp("shipped_at", { withTimezone: true }),
+    talkingPoints: text("talking_points"),
+    raw: jsonb("raw").$type<Record<string, unknown>>(),
+    lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull().defaultNow(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("features_workspace_source_external_idx").on(
+      table.workspaceId,
+      table.source,
+      table.externalId,
+    ),
+    index("features_workspace_status_idx").on(table.workspaceId, table.status),
+  ],
+);
+
+export const briefings = pgTable(
+  "briefings",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    workspaceId: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    bodyMarkdown: text("body_markdown").notNull(),
+    payload: jsonb("payload").$type<BriefingPayload>().notNull(),
+    periodStart: timestamp("period_start", { withTimezone: true }).notNull(),
+    periodEnd: timestamp("period_end", { withTimezone: true }).notNull(),
+    slackChannelId: text("slack_channel_id"),
+    slackMessageTs: text("slack_message_ts"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("briefings_workspace_created_idx").on(table.workspaceId, table.createdAt)],
+);
+
+export type BriefingItem = {
+  title: string;
+  talkingPoint: string;
+  whyItMatters?: string;
+  url?: string | null;
+  source?: string;
+  status?: string;
+};
+
+export type BriefingPayload = {
+  intro: string;
+  shipped: BriefingItem[];
+  inProgress: BriefingItem[];
+  upcoming: BriefingItem[];
+};
+
+export const usersRelations = relations(users, ({ many }) => ({
+  memberships: many(workspaceMembers),
+}));
+
+export const workspacesRelations = relations(workspaces, ({ many }) => ({
+  members: many(workspaceMembers),
+  connections: many(connections),
+  features: many(features),
+  briefings: many(briefings),
+}));
+
+export const workspaceMembersRelations = relations(workspaceMembers, ({ one }) => ({
+  workspace: one(workspaces, {
+    fields: [workspaceMembers.workspaceId],
+    references: [workspaces.id],
+  }),
+  user: one(users, {
+    fields: [workspaceMembers.userId],
+    references: [users.id],
+  }),
+}));
+
+export const connectionsRelations = relations(connections, ({ one }) => ({
+  workspace: one(workspaces, {
+    fields: [connections.workspaceId],
+    references: [workspaces.id],
+  }),
+}));
+
+export const featuresRelations = relations(features, ({ one }) => ({
+  workspace: one(workspaces, {
+    fields: [features.workspaceId],
+    references: [workspaces.id],
+  }),
+}));
+
+export const briefingsRelations = relations(briefings, ({ one }) => ({
+  workspace: one(workspaces, {
+    fields: [briefings.workspaceId],
+    references: [workspaces.id],
+  }),
+}));
+
+export type User = typeof users.$inferSelect;
+export type Workspace = typeof workspaces.$inferSelect;
+export type Connection = typeof connections.$inferSelect;
+export type Feature = typeof features.$inferSelect;
+export type Briefing = typeof briefings.$inferSelect;
+export type FeatureStatus = "shipped" | "in_progress" | "upcoming";
+export type SourceProvider = "github" | "jira" | "coda" | "slack";

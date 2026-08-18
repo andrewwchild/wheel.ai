@@ -1,0 +1,106 @@
+import { WebClient } from "@slack/web-api";
+import { and, eq } from "drizzle-orm";
+import { getDb } from "@/db";
+import { connections } from "@/db/schema";
+import { decryptSecret } from "./encryption";
+import { appUrl, optionalEnv, requireEnv } from "./env";
+
+export function isSlackConfigured() {
+  return Boolean(optionalEnv("SLACK_CLIENT_ID") && optionalEnv("SLACK_CLIENT_SECRET"));
+}
+
+export function slackAuthorizeUrl(state: string) {
+  const params = new URLSearchParams({
+    client_id: requireEnv("SLACK_CLIENT_ID"),
+    scope: "channels:read,groups:read,channels:join,chat:write",
+    redirect_uri: `${appUrl()}/api/slack/callback`,
+    state,
+  });
+  return `https://slack.com/oauth/v2/authorize?${params.toString()}`;
+}
+
+export async function exchangeSlackCode(code: string) {
+  const body = new URLSearchParams({
+    client_id: requireEnv("SLACK_CLIENT_ID"),
+    client_secret: requireEnv("SLACK_CLIENT_SECRET"),
+    code,
+    redirect_uri: `${appUrl()}/api/slack/callback`,
+  });
+  const response = await fetch("https://slack.com/api/oauth.v2.access", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body,
+  });
+  const data = (await response.json()) as {
+    ok: boolean;
+    error?: string;
+    access_token?: string;
+    team?: { id?: string; name?: string };
+    incoming_webhook?: { channel_id?: string };
+  };
+  if (!data.ok || !data.access_token) {
+    throw new Error(data.error ?? "Slack OAuth failed");
+  }
+  return data;
+}
+
+async function slackClient(workspaceId: string) {
+  const db = getDb();
+  const connection = await db.query.connections.findFirst({
+    where: and(eq(connections.workspaceId, workspaceId), eq(connections.provider, "slack")),
+  });
+  if (!connection?.encryptedAccessToken) {
+    throw new Error("Slack is not connected for this workspace");
+  }
+  return {
+    client: new WebClient(decryptSecret(connection.encryptedAccessToken)),
+    connection,
+  };
+}
+
+export async function listSlackChannels(workspaceId: string) {
+  const { client } = await slackClient(workspaceId);
+  const channels: Array<{ id: string; name: string; isPrivate: boolean }> = [];
+  let cursor: string | undefined;
+  do {
+    const result = await client.conversations.list({
+      exclude_archived: true,
+      limit: 200,
+      types: "public_channel,private_channel",
+      cursor,
+    });
+    for (const channel of result.channels ?? []) {
+      if (channel.id && channel.name) {
+        channels.push({
+          id: channel.id,
+          name: channel.name,
+          isPrivate: Boolean(channel.is_private),
+        });
+      }
+    }
+    cursor = result.response_metadata?.next_cursor || undefined;
+  } while (cursor);
+  return channels.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+export async function postSlackMessage(workspaceId: string, text: string) {
+  const { client, connection } = await slackClient(workspaceId);
+  const channelId = connection.metadata?.channelId;
+  if (typeof channelId !== "string" || !channelId) {
+    throw new Error("No Slack channel selected");
+  }
+  try {
+    await client.conversations.join({ channel: channelId });
+  } catch {
+    // Private channels cannot be joined this way; posting will fail if the bot is not a member.
+  }
+  const result = await client.chat.postMessage({ channel: channelId, text, mrkdwn: true });
+  return { channelId, ts: result.ts };
+}
+
+export async function getSlackConnection(workspaceId: string) {
+  const db = getDb();
+  return db.query.connections.findFirst({
+    where: and(eq(connections.workspaceId, workspaceId), eq(connections.provider, "slack")),
+  });
+}
