@@ -19,9 +19,11 @@ export async function POST(request: NextRequest) {
   const event = request.headers.get("x-github-event");
   const body = JSON.parse(payload) as {
     action?: string;
+    ref?: string;
     installation?: { id?: number };
     pull_request?: { merged?: boolean };
     release?: { draft?: boolean };
+    repository?: { default_branch?: string };
   };
 
   const installationId = body.installation?.id;
@@ -38,10 +40,13 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: true, unmatched: true });
   }
 
+  const defaultBranch = body.repository?.default_branch ?? "main";
+  const isDefaultBranchPush = event === "push" && body.ref === `refs/heads/${defaultBranch}`;
   const shouldIngest =
     event === "installation" ||
     event === "installation_repositories" ||
     event === "release" ||
+    isDefaultBranchPush ||
     (event === "pull_request" && body.action === "closed" && body.pull_request?.merged);
 
   if (shouldIngest) {

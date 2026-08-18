@@ -10,6 +10,7 @@ It is a web app plus Slack briefings. It is not a Cursor automation and does not
 - Ingests **pipeline** work from Jira Cloud (in-progress and upcoming issues).
 - Stores a normalized feature list per workspace.
 - Generates a briefing (demo-ready / in flight / coming soon) and can post it to Slack.
+- Posts a Slack update for **each newly shipped feature** (merged PR, GitHub release, or Jira Done). The weekly briefing is a separate digest.
 
 The first workspace is created automatically on first GitHub login. The data model is multi-tenant from day one; billing and invites are not included yet.
 
@@ -59,7 +60,7 @@ Create a GitHub App with permission to read contents, metadata, pull requests, a
 
 - Setup URL: `APP_URL/api/github/setup`
 - Webhook URL: `APP_URL/api/github/webhook`
-- Subscribe to `installation`, `installation_repositories`, `pull_request`, `release`
+- Subscribe to `installation`, `installation_repositories`, `pull_request`, `release`, `push`
 - Set `GITHUB_APP_ID`, `GITHUB_APP_SLUG`, `GITHUB_APP_PRIVATE_KEY`, `GITHUB_APP_WEBHOOK_SECRET`
 
 Users install the app on the product org or selected repos from Settings. Wheel never hardcodes a repository name.

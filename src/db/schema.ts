@@ -82,6 +82,7 @@ export const features = pgTable(
     talkingPoints: text("talking_points"),
     raw: jsonb("raw").$type<Record<string, unknown>>(),
     lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull().defaultNow(),
+    slackNotifiedAt: timestamp("slack_notified_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },

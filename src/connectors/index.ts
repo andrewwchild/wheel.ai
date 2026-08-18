@@ -1,9 +1,10 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { getDb } from "@/db";
 import { connections, features } from "@/db/schema";
 import type { NormalizedFeature, SourceConnector } from "./types";
 import { githubConnector } from "./github";
 import { jiraConnector } from "./jira";
+import { notifyShippedFeatures, shouldNotifyShipped } from "@/lib/slack";
 
 const connectors: Record<string, SourceConnector> = {
   github: githubConnector,
@@ -75,6 +76,22 @@ export async function upsertConnection(input: {
 export async function upsertFeatures(workspaceId: string, items: NormalizedFeature[]) {
   const db = getDb();
   const now = new Date();
+  const existingRows =
+    items.length === 0
+      ? []
+      : await db.query.features.findMany({
+          where: and(
+            eq(features.workspaceId, workspaceId),
+            inArray(
+              features.externalId,
+              items.map((item) => item.externalId),
+            ),
+          ),
+        });
+  const existingByKey = new Map(
+    existingRows.map((row) => [`${row.source}:${row.externalId}`, row] as const),
+  );
+
   for (const item of items) {
     await db
       .insert(features)
@@ -107,6 +124,10 @@ export async function upsertFeatures(workspaceId: string, items: NormalizedFeatu
         },
       });
   }
+
+  return items.filter((item) =>
+    shouldNotifyShipped(existingByKey.get(`${item.source}:${item.externalId}`), item),
+  );
 }
 
 export async function ingestWorkspace(workspaceId: string, since?: Date) {
@@ -118,13 +139,15 @@ export async function ingestWorkspace(workspaceId: string, since?: Date) {
   const lookback = since ?? new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
   const errors: string[] = [];
   let count = 0;
+  const newlyShipped: NormalizedFeature[] = [];
 
   for (const connection of workspaceConnections) {
     const connector = getConnector(connection.provider);
     if (!connector) continue;
     try {
       const items = await connector.ingest(workspaceId, lookback);
-      await upsertFeatures(workspaceId, items);
+      const toNotify = await upsertFeatures(workspaceId, items);
+      newlyShipped.push(...toNotify);
       count += items.length;
       await db
         .update(connections)
@@ -140,5 +163,6 @@ export async function ingestWorkspace(workspaceId: string, since?: Date) {
     }
   }
 
-  return { count, errors, connections: workspaceConnections.length };
+  const slack = await notifyShippedFeatures(workspaceId, newlyShipped);
+  return { count, errors, connections: workspaceConnections.length, slackPosted: slack.posted };
 }

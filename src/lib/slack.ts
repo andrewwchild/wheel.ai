@@ -1,7 +1,8 @@
-import { WebClient } from "@slack/web-api";
+import { WebClient, type KnownBlock } from "@slack/web-api";
 import { and, eq } from "drizzle-orm";
 import { getDb } from "@/db";
-import { connections } from "@/db/schema";
+import { connections, features, type Feature } from "@/db/schema";
+import type { NormalizedFeature } from "@/connectors/types";
 import { decryptSecret } from "./encryption";
 import { appUrl, optionalEnv, requireEnv } from "./env";
 
@@ -83,7 +84,7 @@ export async function listSlackChannels(workspaceId: string) {
   return channels.sort((a, b) => a.name.localeCompare(b.name));
 }
 
-export async function postSlackMessage(workspaceId: string, text: string) {
+export async function postSlackMessage(workspaceId: string, text: string, blocks?: KnownBlock[]) {
   const { client, connection } = await slackClient(workspaceId);
   const channelId = connection.metadata?.channelId;
   if (typeof channelId !== "string" || !channelId) {
@@ -94,8 +95,99 @@ export async function postSlackMessage(workspaceId: string, text: string) {
   } catch {
     // Private channels cannot be joined this way; posting will fail if the bot is not a member.
   }
-  const result = await client.chat.postMessage({ channel: channelId, text, mrkdwn: true });
+  const result = await client.chat.postMessage({
+    channel: channelId,
+    text,
+    blocks,
+    mrkdwn: true,
+    unfurl_links: false,
+  });
   return { channelId, ts: result.ts };
+}
+
+function clip(value: string | null | undefined, max = 280) {
+  const text = (value ?? "").replace(/\s+/g, " ").trim();
+  if (!text) return "";
+  return text.length > max ? `${text.slice(0, max - 1)}…` : text;
+}
+
+function escapeMrkdwn(value: string) {
+  return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+}
+
+export function shippedFeatureSlackPayload(feature: NormalizedFeature) {
+  const summary = clip(feature.summary || feature.talkingPoints);
+  const sourceLabel = feature.source === "github" ? "GitHub" : feature.source === "jira" ? "Jira" : feature.source;
+  const link = feature.sourceUrl;
+  const text = link
+    ? `Shipped: ${feature.title}\n${summary}\n${link}`
+    : `Shipped: ${feature.title}\n${summary}`;
+
+  const blocks: KnownBlock[] = [
+    {
+      type: "header",
+      text: { type: "plain_text", text: "Feature shipped", emoji: false },
+    },
+    {
+      type: "section",
+      text: {
+        type: "mrkdwn",
+        text: `*${escapeMrkdwn(feature.title)}*${summary ? `\n${escapeMrkdwn(summary)}` : ""}`,
+      },
+    },
+    {
+      type: "context",
+      elements: [
+        {
+          type: "mrkdwn",
+          text: link ? `${sourceLabel} · <${link}|Open source>` : sourceLabel,
+        },
+      ],
+    },
+  ];
+
+  return { text, blocks };
+}
+
+export async function notifyShippedFeatures(workspaceId: string, items: NormalizedFeature[]) {
+  if (items.length === 0) return { posted: 0, skipped: true as const };
+  const connection = await getSlackConnection(workspaceId);
+  if (!connection?.encryptedAccessToken || typeof connection.metadata?.channelId !== "string") {
+    return { posted: 0, skipped: true as const };
+  }
+
+  let posted = 0;
+  for (const item of items) {
+    try {
+      const payload = shippedFeatureSlackPayload(item);
+      await postSlackMessage(workspaceId, payload.text, payload.blocks);
+      await getDb()
+        .update(features)
+        .set({ slackNotifiedAt: new Date(), updatedAt: new Date() })
+        .where(
+          and(
+            eq(features.workspaceId, workspaceId),
+            eq(features.source, item.source),
+            eq(features.externalId, item.externalId),
+          ),
+        );
+      posted += 1;
+    } catch {
+      // Keep ingest going if a single Slack post fails.
+    }
+  }
+  return { posted, skipped: false as const };
+}
+
+export function shouldNotifyShipped(existing: Feature | undefined, incoming: NormalizedFeature) {
+  if (incoming.status !== "shipped") return false;
+  if (existing?.slackNotifiedAt) return false;
+  if (existing && existing.status === "shipped") return false;
+  if (incoming.shippedAt) {
+    const ageMs = Date.now() - incoming.shippedAt.getTime();
+    if (ageMs > 36 * 60 * 60 * 1000) return false;
+  }
+  return true;
 }
 
 export async function getSlackConnection(workspaceId: string) {

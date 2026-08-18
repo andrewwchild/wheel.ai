@@ -136,7 +136,11 @@ export default async function SettingsPage({
         </Card>
 
         <Card title="Slack" connected={Boolean(slack)}>
-          <p>Post the weekly demo/roadmap briefing to a channel. Invite the Wheel bot to that channel.</p>
+          <p>
+            Wheel posts to the selected channel when a feature ships (GitHub release or merged PR,
+            and Jira issues that move to Done), and also posts the weekly demo/roadmap briefing.
+            Invite the Wheel bot to that channel.
+          </p>
           {isSlackConfigured() ? (
             <a href="/api/slack/install" className="mt-4 inline-block rounded-md bg-ink px-3 py-2 text-white no-underline">
               {slack ? "Reconnect Slack" : "Connect Slack"}
@@ -167,7 +171,8 @@ export default async function SettingsPage({
 
         <Card title="Jobs" connected={Boolean(optionalEnv("INNGEST_EVENT_KEY"))}>
           <p>
-            Ingest runs every six hours. Briefings run Mondays at 15:00 UTC. You can also run them now.
+            Ingest runs every six hours. New shipped features are posted to Slack as they appear.
+            Full briefings run Mondays at 15:00 UTC. You can also run them now.
             Without Inngest keys, these buttons run in-process.
           </p>
           <div className="mt-4 flex gap-3">
