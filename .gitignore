@@ -35,5 +35,13 @@ next-env.d.ts
 # drizzle
 /drizzle/meta
 
+# python
+.venv/
+**/__pycache__/
+*.pyc
+.streamlit/secrets.toml
+.wheel-pg/
+
 # os
 .DS_Store
+**/~$*.pptx

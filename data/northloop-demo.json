@@ -1,0 +1,561 @@
+{
+  "workspace": {
+    "name": "Northloop",
+    "slug": "northloop"
+  },
+  "user": {
+    "email": "alex.rivera@northloop.io",
+    "name": "Alex Rivera"
+  },
+  "connections": [
+    {
+      "provider": "github",
+      "metadata": {
+        "accountLogin": "northloop",
+        "installationId": 9100241,
+        "lastIngestAt": "2026-08-24T14:10:00.000Z",
+        "repos": ["northloop/app", "northloop/billing", "northloop/gtm"]
+      }
+    },
+    {
+      "provider": "jira",
+      "metadata": {
+        "siteName": "Northloop",
+        "siteUrl": "https://northloop.atlassian.net",
+        "cloudId": "nl-cloud-demo",
+        "lastIngestAt": "2026-08-24T14:12:00.000Z"
+      }
+    },
+    {
+      "provider": "slack",
+      "metadata": {
+        "teamName": "Northloop",
+        "channelId": "C0NLOOPGTM",
+        "channelName": "gtm-product",
+        "lastIngestAt": "2026-08-24T14:15:00.000Z"
+      }
+    }
+  ],
+  "features": [
+    {
+      "source": "github",
+      "externalId": "gh:rel:2.18-maps",
+      "title": "Mutual action plans in the deal room",
+      "summary": "Buyers and AEs share a live checklist of legal, security, and rollout steps instead of a buried spreadsheet.",
+      "status": "shipped",
+      "audience": "sales",
+      "sourceUrl": "https://github.com/northloop/gtm/releases/tag/deal-room-maps",
+      "daysAgo": 3,
+      "talkingPoints": "Open Acme Corp. Show the shared plan, check off security review, and watch the close date stay in sync. This is the first slide of the demo."
+    },
+    {
+      "source": "github",
+      "externalId": "gh:pr:1842",
+      "title": "Two-way Salesforce opportunity sync",
+      "summary": "Amount, stage, next step, and close date write back to Salesforce within a minute. No nightly CSV.",
+      "status": "shipped",
+      "audience": "sales",
+      "sourceUrl": "https://github.com/northloop/gtm/pull/1842",
+      "daysAgo": 5,
+      "talkingPoints": "Edit stage in Northloop, flip to Salesforce, and it is already there. Ops teams stop asking whether the CRM is source of truth."
+    },
+    {
+      "source": "github",
+      "externalId": "gh:pr:1811",
+      "title": "Usage spike alerts for account owners",
+      "summary": "AEs get a Slack ping when a customer's billable usage jumps more than 40% week over week.",
+      "status": "shipped",
+      "audience": "sales",
+      "sourceUrl": "https://github.com/northloop/app/pull/1811",
+      "daysAgo": 7,
+      "talkingPoints": "Expansion conversations now start from a real usage spike, not a quarterly QBR. Pair this with the expansion-risk tile."
+    },
+    {
+      "source": "github",
+      "externalId": "gh:rel:sandbox-oneclick",
+      "title": "One-click live demo sandbox",
+      "summary": "SEs spin a throwaway tenant with anonymized usage data in under 90 seconds from the opportunity.",
+      "status": "shipped",
+      "audience": "sales",
+      "sourceUrl": "https://github.com/northloop/app/releases/tag/sandbox-v1",
+      "daysAgo": 8,
+      "talkingPoints": "Stop sharing a stale staging login. From the deal, click Demo sandbox, and walk the prospect through their own data shape."
+    },
+    {
+      "source": "github",
+      "externalId": "gh:pr:1760",
+      "title": "Usage-tier line items on quotes",
+      "summary": "Quotes can mix seats, usage bands, and overage rates on one page the buyer can approve.",
+      "status": "shipped",
+      "audience": "sales",
+      "sourceUrl": "https://github.com/northloop/billing/pull/1760",
+      "daysAgo": 11,
+      "talkingPoints": "Build a quote with platform fee plus usage tiers. This is how Northloop sells itself — usage-based, not a flat SKU list."
+    },
+    {
+      "source": "github",
+      "externalId": "gh:pr:1744",
+      "title": "Champion map on the account",
+      "summary": "Plot economic buyer, champion, and blocker with last-touch dates pulled from meetings and email.",
+      "status": "shipped",
+      "audience": "sales",
+      "sourceUrl": "https://github.com/northloop/gtm/pull/1744",
+      "daysAgo": 13,
+      "talkingPoints": "If a deal is stalling, the map shows you have no economic buyer. Managers coach from this, not from a gut feel."
+    },
+    {
+      "source": "github",
+      "externalId": "gh:pr:1719",
+      "title": "Start a Slack huddle from an opportunity",
+      "summary": "AE, SE, and manager join a huddle without hunting for the channel name.",
+      "status": "shipped",
+      "audience": "sales",
+      "sourceUrl": "https://github.com/northloop/gtm/pull/1719",
+      "daysAgo": 16,
+      "talkingPoints": "Good for 'how do you run a deal desk live' — one click, context attached to the opportunity."
+    },
+    {
+      "source": "github",
+      "externalId": "gh:rel:forecast-cats",
+      "title": "Forecast categories that match Salesforce",
+      "summary": "Pipeline, best case, and commit use the same labels RevOps already reports to the board.",
+      "status": "shipped",
+      "audience": "sales",
+      "sourceUrl": "https://github.com/northloop/gtm/releases/tag/forecast-v2",
+      "daysAgo": 18,
+      "talkingPoints": "CROs will ask this. We did not invent a fourth forecast language. Call this out when a RevOps buyer is in the room."
+    },
+    {
+      "source": "github",
+      "externalId": "gh:pr:1688",
+      "title": "Competitive snippet library",
+      "summary": "Approved talk tracks for Stripe Billing, Chargebee, and Maxio, scoped to the opportunity's competitor field.",
+      "status": "shipped",
+      "audience": "sales",
+      "sourceUrl": "https://github.com/northloop/gtm/pull/1688",
+      "daysAgo": 20,
+      "talkingPoints": "Open a deal tagged Chargebee and show the snippet. Product marketing owns the copy; AEs cannot freelance pricing claims."
+    },
+    {
+      "source": "github",
+      "externalId": "gh:pr:1652",
+      "title": "Saved pipeline views for AEs",
+      "summary": "Pin filters for closing-this-month, stuck in legal, and expansion-only and reopen them in one click.",
+      "status": "shipped",
+      "audience": "sales",
+      "sourceUrl": "https://github.com/northloop/gtm/pull/1652",
+      "daysAgo": 24,
+      "talkingPoints": "Monday pipeline review starts on a saved view, not a rebuilt filter. Demo: pin, refresh, still there."
+    },
+    {
+      "source": "github",
+      "externalId": "gh:pr:1620",
+      "title": "Expansion risk from product usage",
+      "summary": "Accounts drop into at-risk when seats go idle or usage falls two weeks in a row.",
+      "status": "shipped",
+      "audience": "sales",
+      "sourceUrl": "https://github.com/northloop/app/pull/1620",
+      "daysAgo": 27,
+      "talkingPoints": "CS and AEs see the same risk score. Do not pitch this as a CS-only tool — it feeds the AE home screen."
+    },
+    {
+      "source": "github",
+      "externalId": "gh:rel:roi-calc",
+      "title": "ROI calculator inside proposals",
+      "summary": "Buyer-facing math using their usage forecast, not a generic one-pager from the website.",
+      "status": "shipped",
+      "audience": "sales",
+      "sourceUrl": "https://github.com/northloop/gtm/releases/tag/roi-calc",
+      "daysAgo": 31,
+      "talkingPoints": "Fill three usage inputs live. Finance stakeholders stop asking for a separate model."
+    },
+    {
+      "source": "github",
+      "externalId": "gh:pr:1584",
+      "title": "Renewal calendar on the account",
+      "summary": "Contract end, notice period, and auto-renew sit next to open opportunities so AEs do not double-book a save motion.",
+      "status": "shipped",
+      "audience": "sales",
+      "sourceUrl": "https://github.com/northloop/gtm/pull/1584",
+      "daysAgo": 36,
+      "talkingPoints": "Useful when the buyer is a CS leader. Show notice window vs AE activity."
+    },
+    {
+      "source": "github",
+      "externalId": "gh:rel:deal-room",
+      "title": "Shared deal room with the buying team",
+      "summary": "Prospects open a guest link to quotes, security packet, and the mutual action plan. No extra portal login.",
+      "status": "shipped",
+      "audience": "sales",
+      "sourceUrl": "https://github.com/northloop/gtm/releases/tag/deal-room",
+      "daysAgo": 40,
+      "talkingPoints": "Send the guest link in the meeting. Legal and security can work without sitting in Salesforce."
+    },
+    {
+      "source": "jira",
+      "externalId": "NL-2041",
+      "title": "Call recap written onto the opportunity",
+      "summary": "After Gong or Meet, a structured recap (next step, risks, competitor) lands on the opportunity in minutes.",
+      "status": "in_progress",
+      "audience": "sales",
+      "sourceUrl": "https://northloop.atlassian.net/browse/NL-2041",
+      "talkingPoints": "In flight. Safe to mention as this month if they ask how notes get from calls into CRM."
+    },
+    {
+      "source": "jira",
+      "externalId": "NL-1988",
+      "title": "Partner deal registration",
+      "summary": "Partners submit sourced deals, AEs accept or bounce, and attribution stays on the opportunity.",
+      "status": "in_progress",
+      "audience": "sales",
+      "sourceUrl": "https://northloop.atlassian.net/browse/NL-1988",
+      "talkingPoints": "Near-term for channel-heavy prospects. Do not promise a full PRM. This is registration plus attribution."
+    },
+    {
+      "source": "jira",
+      "externalId": "NL-1960",
+      "title": "Multi-currency quotes for EMEA",
+      "summary": "Quotes in EUR and GBP with locked FX on send, matching the billing entity.",
+      "status": "in_progress",
+      "audience": "sales",
+      "sourceUrl": "https://northloop.atlassian.net/browse/NL-1960",
+      "talkingPoints": "EMEA sellers have been waiting on this. Target is still this quarter. Do not say it is live."
+    },
+    {
+      "source": "jira",
+      "externalId": "NL-1912",
+      "title": "Territory rebalance wizard",
+      "summary": "RevOps can drag accounts between territories and preview quota impact before publish.",
+      "status": "in_progress",
+      "audience": "sales",
+      "sourceUrl": "https://northloop.atlassian.net/browse/NL-1912",
+      "talkingPoints": "Ops-heavy buyers care. Skip on a first AE demo unless they run a large team."
+    },
+    {
+      "source": "jira",
+      "externalId": "NL-1877",
+      "title": "Trial-to-sales-assist handoff",
+      "summary": "Product-qualified trials create a sales-assist task with usage context instead of a blank inbound lead.",
+      "status": "in_progress",
+      "audience": "sales",
+      "sourceUrl": "https://northloop.atlassian.net/browse/NL-1877",
+      "talkingPoints": "PLG motion. Show the task payload: plan, usage, last feature used. Good for product-led buyers."
+    },
+    {
+      "source": "jira",
+      "externalId": "NL-1820",
+      "title": "Invoice dispute notes on the account",
+      "summary": "Billing disputes appear on the AE account view so a save motion is not blind to an open ticket.",
+      "status": "in_progress",
+      "audience": "sales",
+      "sourceUrl": "https://northloop.atlassian.net/browse/NL-1820",
+      "talkingPoints": "Mention if they ask about collections vs sales. In flight, not shipped."
+    },
+    {
+      "source": "jira",
+      "externalId": "NL-2104",
+      "title": "CPQ guided selling",
+      "summary": "Recommended packages from usage pattern and segment, with guardrails on discount.",
+      "status": "upcoming",
+      "audience": "sales",
+      "sourceUrl": "https://northloop.atlassian.net/browse/NL-2104",
+      "talkingPoints": "Roadmap. We have quote line items today; guided packages are next. Do not sell it as current."
+    },
+    {
+      "source": "jira",
+      "externalId": "NL-2110",
+      "title": "Buying-committee scoring",
+      "summary": "Score coverage of champion, economic buyer, and legal from activity, not from a form AEs forget to fill.",
+      "status": "upcoming",
+      "audience": "sales",
+      "sourceUrl": "https://northloop.atlassian.net/browse/NL-2110",
+      "talkingPoints": "Natural follow-on to champion maps. Coming next, not in this quarter's commit."
+    },
+    {
+      "source": "jira",
+      "externalId": "NL-2118",
+      "title": "Closed-lost to outbound sequence",
+      "summary": "Lost reasons seed a 60-day sequence with the original champion, not a generic nurture.",
+      "status": "upcoming",
+      "audience": "sales",
+      "sourceUrl": "https://northloop.atlassian.net/browse/NL-2118",
+      "talkingPoints": "Fine as a 'we are building' line. Do not walk through UI."
+    },
+    {
+      "source": "jira",
+      "externalId": "NL-2125",
+      "title": "CS health inside the AE workspace",
+      "summary": "Support volume and product health sit next to pipeline so AEs see save vs expand on one screen.",
+      "status": "upcoming",
+      "audience": "sales",
+      "sourceUrl": "https://northloop.atlassian.net/browse/NL-2125",
+      "talkingPoints": "Directionally true with expansion-risk today. Full CS health is upcoming."
+    },
+    {
+      "source": "jira",
+      "externalId": "NL-2133",
+      "title": "Procurement questionnaire library",
+      "summary": "Security and legal questionnaires pre-filled from the trust center, assigned from the deal room.",
+      "status": "upcoming",
+      "audience": "sales",
+      "sourceUrl": "https://northloop.atlassian.net/browse/NL-2133",
+      "talkingPoints": "Enterprise deals die in security review. This is the honest 'coming' answer."
+    },
+    {
+      "source": "github",
+      "externalId": "gh:pr:1901-pgbouncer",
+      "title": "PgBouncer cutover for the primary database",
+      "summary": "Application pools now sit behind PgBouncer. Checkout latency dropped during the last billing run.",
+      "status": "shipped",
+      "audience": "internal",
+      "sourceUrl": "https://github.com/northloop/app/pull/1901",
+      "daysAgo": 4,
+      "talkingPoints": "Internal. Do not put this in a customer demo. If an engineer asks about scale, one sentence is enough."
+    },
+    {
+      "source": "github",
+      "externalId": "gh:pr:1894-otel",
+      "title": "OpenTelemetry traces on billing workers",
+      "summary": "Invoice generation and usage rollups emit traces to Grafana. On-call no longer greps JSON logs first.",
+      "status": "shipped",
+      "audience": "internal",
+      "sourceUrl": "https://github.com/northloop/billing/pull/1894",
+      "daysAgo": 6,
+      "talkingPoints": "Platform only. Skip unless the room is all engineering."
+    },
+    {
+      "source": "github",
+      "externalId": "gh:pr:1880-ci-cache",
+      "title": "Monorepo CI cache",
+      "summary": "PR checks dropped from 18 minutes to about 7 by caching pnpm and Next builds.",
+      "status": "shipped",
+      "audience": "internal",
+      "sourceUrl": "https://github.com/northloop/app/pull/1880",
+      "daysAgo": 9,
+      "talkingPoints": "Internal developer experience. Not a sales story."
+    },
+    {
+      "source": "github",
+      "externalId": "gh:pr:1866-ratelimit",
+      "title": "Edge rate limiter rewrite",
+      "summary": "Public API limits moved from Redis counters in the app to the edge. Burst traffic during launches no longer pages billing.",
+      "status": "shipped",
+      "audience": "internal",
+      "sourceUrl": "https://github.com/northloop/app/pull/1866",
+      "daysAgo": 14,
+      "talkingPoints": "Infra. Keep it out of GTM briefings."
+    },
+    {
+      "source": "github",
+      "externalId": "gh:pr:1850-clickhouse",
+      "title": "ClickHouse ingest for product analytics",
+      "summary": "High-volume product events no longer land in Postgres. Warehouse queries for usage charts are isolated.",
+      "status": "shipped",
+      "audience": "internal",
+      "sourceUrl": "https://github.com/northloop/app/pull/1850",
+      "daysAgo": 21,
+      "talkingPoints": "Data platform. The AE-facing usage chart is the customer story; this pipeline is not."
+    },
+    {
+      "source": "github",
+      "externalId": "gh:pr:1833-impersonate",
+      "title": "Support impersonation in internal admin",
+      "summary": "Support can view a tenant as the customer with a full audit trail. Not exposed to AEs.",
+      "status": "shipped",
+      "audience": "internal",
+      "sourceUrl": "https://github.com/northloop/app/pull/1833",
+      "daysAgo": 29,
+      "talkingPoints": "Support tooling. Do not demo impersonation on a sales call."
+    },
+    {
+      "source": "jira",
+      "externalId": "NL-2201",
+      "title": "HPA for the billing API",
+      "summary": "Autoscale billing pods on lag in the usage queue before month-end close.",
+      "status": "in_progress",
+      "audience": "internal",
+      "sourceUrl": "https://northloop.atlassian.net/browse/NL-2201",
+      "talkingPoints": "SRE work. Not for customer talk tracks."
+    },
+    {
+      "source": "jira",
+      "externalId": "NL-2208",
+      "title": "SOC 2 evidence collection jobs",
+      "summary": "Nightly export of access logs and deploy artifacts into the trust vault.",
+      "status": "in_progress",
+      "audience": "internal",
+      "sourceUrl": "https://northloop.atlassian.net/browse/NL-2208",
+      "talkingPoints": "Security/compliance. Sales can still use the public trust center; this job is internal."
+    },
+    {
+      "source": "jira",
+      "externalId": "NL-2214",
+      "title": "Migrate background jobs off the legacy queue",
+      "summary": "Usage aggregation and dunning mail move to the new worker pool.",
+      "status": "in_progress",
+      "audience": "internal",
+      "sourceUrl": "https://northloop.atlassian.net/browse/NL-2214",
+      "talkingPoints": "Internal reliability. Skip in demos."
+    },
+    {
+      "source": "jira",
+      "externalId": "NL-2220",
+      "title": "Finance warehouse dbt models",
+      "summary": "Recognized revenue and deferred usage rebuilt in dbt for the finance team.",
+      "status": "in_progress",
+      "audience": "internal",
+      "sourceUrl": "https://northloop.atlassian.net/browse/NL-2220",
+      "talkingPoints": "Finance data, not product. Keep it off the GTM briefing."
+    },
+    {
+      "source": "jira",
+      "externalId": "NL-2302",
+      "title": "Cell-based tenant isolation",
+      "summary": "Enterprise tenants can run in a dedicated cell with a separate database cluster.",
+      "status": "upcoming",
+      "audience": "internal",
+      "sourceUrl": "https://northloop.atlassian.net/browse/NL-2302",
+      "talkingPoints": "Architecture roadmap. If a prospect asks about isolation, say 'on the platform roadmap' and do not whiteboard this."
+    },
+    {
+      "source": "jira",
+      "externalId": "NL-2309",
+      "title": "Read replica for reporting queries",
+      "summary": "Heavy CS exports stop hitting the primary. Replica lag SLO still being set.",
+      "status": "upcoming",
+      "audience": "internal",
+      "sourceUrl": "https://northloop.atlassian.net/browse/NL-2309",
+      "talkingPoints": "Internal. Not a feature to sell."
+    },
+    {
+      "source": "jira",
+      "externalId": "NL-2315",
+      "title": "Replace homegrown flags with LaunchDarkly",
+      "summary": "Internal flag service retirement. No customer-facing change planned.",
+      "status": "upcoming",
+      "audience": "internal",
+      "sourceUrl": "https://northloop.atlassian.net/browse/NL-2315",
+      "talkingPoints": "Engineering migration. Keep out of sales conversations."
+    },
+    {
+      "source": "jira",
+      "externalId": "NL-2322",
+      "title": "Mobile crash symbolication",
+      "summary": "iOS/Android symbol upload in CI so crash-free sessions are trustworthy.",
+      "status": "upcoming",
+      "audience": "internal",
+      "sourceUrl": "https://northloop.atlassian.net/browse/NL-2322",
+      "talkingPoints": "Mobile platform. Northloop's buyer is not buying a mobile SDK story."
+    }
+  ],
+  "briefings": [
+    {
+      "title": "Northloop GTM briefing · Aug 18",
+      "daysAgo": 6,
+      "periodDays": 7,
+      "intro": "Northloop is still in a fast ship cycle: deal-room execution and Salesforce truth landed this week. Keep customer demos on sales-facing work only. Platform items (pooler, traces, CI) stay off the talk track unless an engineer is in the room.",
+      "shipped": [
+        {
+          "title": "Mutual action plans in the deal room",
+          "talkingPoint": "Lead with this. Shared checklist with the buyer, live on the opportunity.",
+          "url": "https://github.com/northloop/gtm/releases/tag/deal-room-maps",
+          "source": "github",
+          "status": "shipped"
+        },
+        {
+          "title": "Two-way Salesforce opportunity sync",
+          "talkingPoint": "Stage and amount write back in about a minute. RevOps will ask; the answer is yes.",
+          "url": "https://github.com/northloop/gtm/pull/1842",
+          "source": "github",
+          "status": "shipped"
+        },
+        {
+          "title": "Usage spike alerts for account owners",
+          "talkingPoint": "Expansion starts from a Slack ping, not a QBR. Pair with the risk tile.",
+          "url": "https://github.com/northloop/app/pull/1811",
+          "source": "github",
+          "status": "shipped"
+        }
+      ],
+      "inProgress": [
+        {
+          "title": "Call recap written onto the opportunity",
+          "talkingPoint": "In flight this month. Do not click around as if it is live.",
+          "url": "https://northloop.atlassian.net/browse/NL-2041",
+          "source": "jira",
+          "status": "in_progress"
+        },
+        {
+          "title": "Multi-currency quotes for EMEA",
+          "talkingPoint": "Still this quarter. EUR/GBP locked FX on send.",
+          "url": "https://northloop.atlassian.net/browse/NL-1960",
+          "source": "jira",
+          "status": "in_progress"
+        }
+      ],
+      "upcoming": [
+        {
+          "title": "CPQ guided selling",
+          "talkingPoint": "Packages on top of usage-tier quotes. Roadmap, not current.",
+          "url": "https://northloop.atlassian.net/browse/NL-2104",
+          "source": "jira",
+          "status": "upcoming"
+        },
+        {
+          "title": "Procurement questionnaire library",
+          "talkingPoint": "Enterprise security review is the honest gap. Coming next.",
+          "url": "https://northloop.atlassian.net/browse/NL-2133",
+          "source": "jira",
+          "status": "upcoming"
+        }
+      ]
+    },
+    {
+      "title": "Northloop GTM briefing · Aug 11",
+      "daysAgo": 13,
+      "periodDays": 7,
+      "intro": "Last week's story was demo readiness: sandboxes, quote line items, and champion maps. That is still the backbone of the first-call demo. Ignore the ClickHouse and rate-limiter ships unless you are talking to their CTO about scale.",
+      "shipped": [
+        {
+          "title": "One-click live demo sandbox",
+          "talkingPoint": "Throwaway tenant from the opportunity in under 90 seconds.",
+          "url": "https://github.com/northloop/app/releases/tag/sandbox-v1",
+          "source": "github",
+          "status": "shipped"
+        },
+        {
+          "title": "Usage-tier line items on quotes",
+          "talkingPoint": "Seats plus usage bands on one buyer-facing quote.",
+          "url": "https://github.com/northloop/billing/pull/1760",
+          "source": "github",
+          "status": "shipped"
+        },
+        {
+          "title": "Champion map on the account",
+          "talkingPoint": "Show missing economic buyer when a deal is stuck.",
+          "url": "https://github.com/northloop/gtm/pull/1744",
+          "source": "github",
+          "status": "shipped"
+        }
+      ],
+      "inProgress": [
+        {
+          "title": "Partner deal registration",
+          "talkingPoint": "Channel attribution, not a full PRM.",
+          "url": "https://northloop.atlassian.net/browse/NL-1988",
+          "source": "jira",
+          "status": "in_progress"
+        }
+      ],
+      "upcoming": [
+        {
+          "title": "Buying-committee scoring",
+          "talkingPoint": "Follow-on to champion maps. Not in UI yet.",
+          "url": "https://northloop.atlassian.net/browse/NL-2110",
+          "source": "jira",
+          "status": "upcoming"
+        }
+      ]
+    }
+  ]
+}

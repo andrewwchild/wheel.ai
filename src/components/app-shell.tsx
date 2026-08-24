@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
-import { getWorkspaceForUser } from "@/lib/workspace";
+import { getWorkspaceById } from "@/lib/workspace";
 import { Nav } from "@/components/nav";
 
 export async function requireSession() {
@@ -13,7 +13,7 @@ export async function requireSession() {
 
 export async function AppShell({ children }: { children: React.ReactNode }) {
   const session = await requireSession();
-  const workspace = await getWorkspaceForUser(session.user.id);
+  const workspace = await getWorkspaceById(session.workspaceId);
   return (
     <div className="min-h-screen">
       <Nav email={session.user.email} workspaceName={workspace?.name} />

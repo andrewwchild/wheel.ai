@@ -19,6 +19,7 @@ The first workspace is created automatically on first GitHub login. The data mod
 - Next.js app router
 - Postgres (Neon, Supabase, or any Postgres)
 - Auth.js with GitHub login
+- Streamlit console for browsing features and briefings
 - Inngest for scheduled ingest and weekly briefings
 - Anthropic or OpenAI for briefing synthesis
 
@@ -41,6 +42,20 @@ npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
+
+## Streamlit console
+
+A Streamlit UI reads the same Postgres database for demos and browsing. It does not replace OAuth or Settings in the Next.js app.
+
+```bash
+cd streamlit
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+streamlit run app.py
+```
+
+It uses `DATABASE_URL` from the environment or repo-root `.env.local`. If that database is unreachable (the default placeholder URL is), Streamlit starts a local Postgres in `.wheel-pg`, writes the working URL into `.env.local`, and seeds a sample workspace.
 
 Scheduled jobs also need the [Inngest Dev Server](https://www.inngest.com/docs/dev-server) pointed at `/api/inngest`. Without Inngest keys, **Sync sources now** and **Generate briefing** still run in-process from Settings.
 
@@ -100,9 +115,53 @@ Default schedules:
 - Ingest every 6 hours
 - Briefing every Monday at 15:00 UTC
 
+## Demo data (Northloop)
+
+The seeded tenant is **Northloop**, a fast-growing usage-billing / quoting company. Features are split:
+
+- **Sales & GTM** (default): deal rooms, quotes, Salesforce, AE workflows, expansion signals
+- **Internal**: databases, CI, observability, compliance, warehouse work — kept out of the sales talk track
+
+```bash
+# Local (uses DATABASE_URL from .env.local, or Streamlit's embedded Postgres)
+python3 scripts/seed_demo.py
+
+# Streamlit will also seed Northloop the first time it starts embedded Postgres
+cd streamlit && source .venv/bin/activate && streamlit run app.py
+```
+
+Demo login (Next.js): set `DEMO_PASSWORD` in `.env.local`, open `/login`, and enter that password. You land in the Northloop workspace. Default password in `.env.example` is `northloop`.
+
 ## Deploy
 
-Any Node host that can run Next.js works. A typical dogfood setup is Vercel + Neon Postgres + Inngest Cloud. Set the same env vars in the host. After first deploy, update every OAuth/App callback URL to the production `APP_URL`.
+You do not have to run this on your laptop. Two hosted paths:
+
+### Docker (any VM, Railway, Fly, Render)
+
+```bash
+docker compose up --build
+```
+
+- App: http://localhost:3000 (or your host's port 3000)
+- Streamlit: http://localhost:8501
+- Login password: `northloop`
+
+On a cloud host, set `APP_URL` to the public HTTPS URL and change `AUTH_SECRET`, `DEMO_PASSWORD`, and `TOKEN_ENCRYPTION_KEY`.
+
+### Vercel + Neon
+
+1. Create a Neon Postgres database.
+2. Set the same env vars as `.env.example` in Vercel, including `DATABASE_URL` and `DEMO_PASSWORD`.
+3. Deploy the Next.js app.
+4. From your machine (or a one-off job):
+
+```bash
+DATABASE_URL='postgres://...neon...' python3 scripts/seed_demo.py
+```
+
+Point Streamlit Community Cloud at `streamlit/app.py` with the same `DATABASE_URL` if you want the operator console hosted too.
+
+After first deploy, update OAuth callback URLs only if you also enable GitHub login. The demo password login does not need GitHub.
 
 ## Repo layout
 
@@ -111,3 +170,4 @@ Any Node host that can run Next.js works. A typical dogfood setup is Vercel + Ne
 - `src/jobs` — Inngest functions and in-process fallbacks
 - `src/db` — Drizzle schema
 - `src/lib` — auth, encryption, Slack, LLM, briefing assembly
+- `streamlit` — operator/demo console over the same database

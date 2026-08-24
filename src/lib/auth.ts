@@ -1,9 +1,36 @@
 import NextAuth from "next-auth";
+import Credentials from "next-auth/providers/credentials";
 import { authConfig } from "./auth.config";
+import { demoEmail, demoName, demoPassword } from "./env";
 import { ensureWorkspaceForUser, upsertUser } from "./workspace";
+
+const demoProvider = Credentials({
+  id: "demo",
+  name: "Demo",
+  credentials: {
+    password: { label: "Password", type: "password" },
+  },
+  async authorize(credentials) {
+    const expected = demoPassword();
+    if (!expected || credentials?.password !== expected) {
+      return null;
+    }
+    const dbUser = await upsertUser({
+      email: demoEmail(),
+      name: demoName(),
+    });
+    await ensureWorkspaceForUser({
+      id: dbUser.id,
+      email: dbUser.email,
+      name: dbUser.name,
+    });
+    return { id: dbUser.id, email: dbUser.email, name: dbUser.name };
+  },
+});
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
+  providers: [...authConfig.providers, ...(demoPassword() ? [demoProvider] : [])],
   callbacks: {
     async jwt({ token, account, profile, user }) {
       if (account && user?.email) {

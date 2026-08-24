@@ -17,6 +17,7 @@ export async function featuresForBriefing(workspaceId: string, periodStart: Date
   const rows = await db.query.features.findMany({
     where: and(
       eq(features.workspaceId, workspaceId),
+      eq(features.audience, "sales"),
       or(
         inArray(features.status, ["in_progress", "upcoming"]),
         gte(features.shippedAt, periodStart),

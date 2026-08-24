@@ -1,6 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { users, workspaceMembers, workspaces } from "@/db/schema";
+import { demoEmail } from "./env";
 
 function slugify(input: string) {
   const base = input
@@ -48,11 +49,40 @@ export async function upsertUser(input: {
   return created;
 }
 
+export async function attachToNorthloop(user: { id: string }) {
+  const db = getDb();
+  let workspace = await db.query.workspaces.findFirst({
+    where: eq(workspaces.slug, "northloop"),
+  });
+  if (!workspace) {
+    const [created] = await db
+      .insert(workspaces)
+      .values({ name: "Northloop", slug: "northloop" })
+      .returning();
+    workspace = created;
+  }
+  const membership = await db.query.workspaceMembers.findFirst({
+    where: and(eq(workspaceMembers.userId, user.id), eq(workspaceMembers.workspaceId, workspace.id)),
+  });
+  if (!membership) {
+    await db.insert(workspaceMembers).values({
+      workspaceId: workspace.id,
+      userId: user.id,
+      role: "owner",
+    });
+  }
+  return workspace.id;
+}
+
 export async function ensureWorkspaceForUser(user: {
   id: string;
   email: string;
   name?: string | null;
 }) {
+  if (user.email === demoEmail()) {
+    return attachToNorthloop(user);
+  }
+
   const db = getDb();
   const membership = await db.query.workspaceMembers.findFirst({
     where: eq(workspaceMembers.userId, user.id),
@@ -77,6 +107,13 @@ export async function ensureWorkspaceForUser(user: {
   });
 
   return workspace.id;
+}
+
+export async function getWorkspaceById(id: string) {
+  const db = getDb();
+  return db.query.workspaces.findFirst({
+    where: eq(workspaces.id, id),
+  });
 }
 
 export async function getWorkspaceForUser(userId: string) {

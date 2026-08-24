@@ -80,6 +80,7 @@ export const features = pgTable(
     sourceUrl: text("source_url"),
     shippedAt: timestamp("shipped_at", { withTimezone: true }),
     talkingPoints: text("talking_points"),
+    audience: text("audience").notNull().default("sales"),
     raw: jsonb("raw").$type<Record<string, unknown>>(),
     lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull().defaultNow(),
     slackNotifiedAt: timestamp("slack_notified_at", { withTimezone: true }),
@@ -93,6 +94,7 @@ export const features = pgTable(
       table.externalId,
     ),
     index("features_workspace_status_idx").on(table.workspaceId, table.status),
+    index("features_workspace_audience_idx").on(table.workspaceId, table.audience),
   ],
 );
 
@@ -180,4 +182,5 @@ export type Connection = typeof connections.$inferSelect;
 export type Feature = typeof features.$inferSelect;
 export type Briefing = typeof briefings.$inferSelect;
 export type FeatureStatus = "shipped" | "in_progress" | "upcoming";
+export type FeatureAudience = "sales" | "internal";
 export type SourceProvider = "github" | "jira" | "coda" | "slack";
