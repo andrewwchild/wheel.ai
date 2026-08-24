@@ -11,6 +11,7 @@ It is a web app plus Slack briefings. It is not a Cursor automation and does not
 - Stores a normalized feature list per workspace.
 - Generates a briefing (demo-ready / in flight / coming soon) and can post it to Slack.
 - Posts a Slack update for **each newly shipped feature** (merged PR, GitHub release, or Jira Done). The weekly briefing is a separate digest.
+- Turns a feature into a **FAQ / help article** or **sales one-pager** so AEs stay current without waiting on eng or product marketing.
 
 The first workspace is created automatically on first GitHub login. The data model is multi-tenant from day one; billing and invites are not included yet.
 

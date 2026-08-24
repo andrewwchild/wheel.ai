@@ -4,6 +4,7 @@ import { signOut } from "@/lib/auth";
 const links = [
   { href: "/features", label: "Features" },
   { href: "/briefings", label: "Briefings" },
+  { href: "/content", label: "Content" },
   { href: "/settings", label: "Settings" },
 ] as const;
 

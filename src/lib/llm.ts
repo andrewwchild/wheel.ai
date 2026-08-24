@@ -49,10 +49,18 @@ function extractJson(text: string) {
   return JSON.parse(raw.slice(start, end + 1));
 }
 
-async function complete(prompt: string) {
+const briefingSystem =
+  "You write concise product briefings for demos and near-term roadmap conversations. Respond with JSON only.";
+
+export async function complete(
+  prompt: string,
+  options?: { system?: string; maxTokens?: number },
+) {
   const provider = (optionalEnv("LLM_PROVIDER") ?? "anthropic").toLowerCase();
   const apiKey = optionalEnv("LLM_API_KEY");
   if (!apiKey) return null;
+  const system = options?.system ?? briefingSystem;
+  const maxTokens = options?.maxTokens ?? 2000;
 
   if (provider === "openai") {
     const model = optionalEnv("LLM_MODEL") ?? "gpt-4.1-mini";
@@ -65,12 +73,9 @@ async function complete(prompt: string) {
       body: JSON.stringify({
         model,
         temperature: 0.2,
+        max_tokens: maxTokens,
         messages: [
-          {
-            role: "system",
-            content:
-              "You write concise product briefings for demos and near-term roadmap conversations. Respond with JSON only.",
-          },
+          { role: "system", content: system },
           { role: "user", content: prompt },
         ],
       }),
@@ -92,10 +97,9 @@ async function complete(prompt: string) {
     },
     body: JSON.stringify({
       model,
-      max_tokens: 2000,
+      max_tokens: maxTokens,
       temperature: 0.2,
-      system:
-        "You write concise product briefings for demos and near-term roadmap conversations. Respond with JSON only.",
+      system,
       messages: [{ role: "user", content: prompt }],
     }),
   });

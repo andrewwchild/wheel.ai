@@ -3,6 +3,7 @@ import { and, desc, eq, ilike, or } from "drizzle-orm";
 import { getDb } from "@/db";
 import { features } from "@/db/schema";
 import { AppShell, requireSession } from "@/components/app-shell";
+import { ContentActions } from "@/components/content-actions";
 import { AudienceBadge, StatusBadge } from "@/components/status-badge";
 
 const statusFilters = [
@@ -64,8 +65,8 @@ export default async function FeaturesPage({
         <div>
           <h1 className="font-display text-4xl">Features</h1>
           <p className="mt-2 text-ink-muted">
-            Northloop-style intel: sales-facing work is the default. Internal platform work is
-            segmented out so it does not leak into a demo talk track.
+            Northloop-style intel: sales-facing work is the default. Open a feature to generate an
+            FAQ or sales one-pager so AEs do not wait on eng or PMM.
           </p>
         </div>
         <form className="flex gap-2">
@@ -131,7 +132,11 @@ export default async function FeaturesPage({
             >
               <div className="max-w-3xl">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="text-base font-medium">{feature.title}</h2>
+                  <h2 className="text-base font-medium">
+                    <Link href={`/features/${feature.id}`} className="no-underline hover:underline">
+                      {feature.title}
+                    </Link>
+                  </h2>
                   <StatusBadge status={feature.status} />
                   <AudienceBadge audience={feature.audience} />
                   <span className="text-xs uppercase tracking-wide text-ink-muted">{feature.source}</span>
@@ -142,6 +147,9 @@ export default async function FeaturesPage({
                 {feature.talkingPoints ? (
                   <p className="mt-2 text-sm text-ink">{feature.talkingPoints}</p>
                 ) : null}
+                <div className="mt-3">
+                  <ContentActions featureId={feature.id} />
+                </div>
               </div>
               <div className="shrink-0 text-right text-sm">
                 {feature.shippedAt ? (

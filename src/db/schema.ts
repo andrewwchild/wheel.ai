@@ -117,6 +117,33 @@ export const briefings = pgTable(
   (table) => [index("briefings_workspace_created_idx").on(table.workspaceId, table.createdAt)],
 );
 
+export const documents = pgTable(
+  "documents",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    workspaceId: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    featureId: uuid("feature_id")
+      .notNull()
+      .references(() => features.id, { onDelete: "cascade" }),
+    kind: text("kind").notNull(),
+    title: text("title").notNull(),
+    bodyMarkdown: text("body_markdown").notNull(),
+    payload: jsonb("payload").$type<ContentPayload>().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("documents_workspace_feature_kind_idx").on(
+      table.workspaceId,
+      table.featureId,
+      table.kind,
+    ),
+    index("documents_workspace_created_idx").on(table.workspaceId, table.createdAt),
+  ],
+);
+
 export type BriefingItem = {
   title: string;
   talkingPoint: string;
@@ -133,6 +160,38 @@ export type BriefingPayload = {
   upcoming: BriefingItem[];
 };
 
+export type FaqQuestion = {
+  question: string;
+  answer: string;
+};
+
+export type FaqPayload = {
+  kind: "faq";
+  title: string;
+  intro: string;
+  audience: string;
+  questions: FaqQuestion[];
+};
+
+export type CollateralObjection = {
+  objection: string;
+  response: string;
+};
+
+export type CollateralPayload = {
+  kind: "collateral";
+  title: string;
+  oneLiner: string;
+  whoItsFor: string;
+  whatChanged: string;
+  demoScript: string[];
+  objections: CollateralObjection[];
+  emailBlurb: string;
+};
+
+export type ContentPayload = FaqPayload | CollateralPayload;
+export type DocumentKind = "faq" | "collateral";
+
 export const usersRelations = relations(users, ({ many }) => ({
   memberships: many(workspaceMembers),
 }));
@@ -142,6 +201,7 @@ export const workspacesRelations = relations(workspaces, ({ many }) => ({
   connections: many(connections),
   features: many(features),
   briefings: many(briefings),
+  documents: many(documents),
 }));
 
 export const workspaceMembersRelations = relations(workspaceMembers, ({ one }) => ({
@@ -162,11 +222,12 @@ export const connectionsRelations = relations(connections, ({ one }) => ({
   }),
 }));
 
-export const featuresRelations = relations(features, ({ one }) => ({
+export const featuresRelations = relations(features, ({ one, many }) => ({
   workspace: one(workspaces, {
     fields: [features.workspaceId],
     references: [workspaces.id],
   }),
+  documents: many(documents),
 }));
 
 export const briefingsRelations = relations(briefings, ({ one }) => ({
@@ -176,11 +237,23 @@ export const briefingsRelations = relations(briefings, ({ one }) => ({
   }),
 }));
 
+export const documentsRelations = relations(documents, ({ one }) => ({
+  workspace: one(workspaces, {
+    fields: [documents.workspaceId],
+    references: [workspaces.id],
+  }),
+  feature: one(features, {
+    fields: [documents.featureId],
+    references: [features.id],
+  }),
+}));
+
 export type User = typeof users.$inferSelect;
 export type Workspace = typeof workspaces.$inferSelect;
 export type Connection = typeof connections.$inferSelect;
 export type Feature = typeof features.$inferSelect;
 export type Briefing = typeof briefings.$inferSelect;
 export type FeatureStatus = "shipped" | "in_progress" | "upcoming";
+export type Document = typeof documents.$inferSelect;
 export type FeatureAudience = "sales" | "internal";
 export type SourceProvider = "github" | "jira" | "coda" | "slack";
