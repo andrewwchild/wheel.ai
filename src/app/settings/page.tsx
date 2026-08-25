@@ -2,17 +2,25 @@ import { getWorkspaceConnection } from "@/connectors";
 import { isGitHubAppConfigured, listInstallationRepos } from "@/connectors/github";
 import { isJiraConfigured } from "@/connectors/jira";
 import { AppShell, requireSession } from "@/components/app-shell";
+import { PendingButton } from "@/components/pending-button";
 import { isSlackConfigured, listSlackChannels } from "@/lib/slack";
 import { optionalEnv } from "@/lib/env";
 import { runBriefing, runShipAlerts, runSync, saveJiraSite, saveSlackChannel } from "./actions";
+
+const primaryButton =
+  "rounded-md bg-ink px-3 py-2 text-white disabled:opacity-60";
+const secondaryButton =
+  "rounded-md border border-stone-300 px-3 py-2 text-ink disabled:opacity-60";
 
 function Card({
   title,
   children,
   connected,
+  status,
 }: {
   title: string;
   connected: boolean;
+  status?: string;
   children: React.ReactNode;
 }) {
   return (
@@ -20,7 +28,7 @@ function Card({
       <div className="flex items-center justify-between gap-3">
         <h2 className="font-display text-2xl">{title}</h2>
         <span className={`text-xs uppercase tracking-wide ${connected ? "text-accent" : "text-ink-muted"}`}>
-          {connected ? "Connected" : "Not connected"}
+          {status ?? (connected ? "Connected" : "Not connected")}
         </span>
       </div>
       <div className="mt-4 text-sm text-ink-muted">{children}</div>
@@ -31,10 +39,10 @@ function Card({
 export default async function SettingsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ connected?: string; error?: string }>;
+  searchParams: Promise<{ connected?: string; error?: string; ran?: string }>;
 }) {
   const session = await requireSession();
-  const { connected, error } = await searchParams;
+  const { connected, error, ran } = await searchParams;
   const [github, slack, jira] = await Promise.all([
     getWorkspaceConnection(session.workspaceId, "github"),
     getWorkspaceConnection(session.workspaceId, "slack"),
@@ -59,6 +67,8 @@ export default async function SettingsPage({
     }
   }
 
+  const scheduled = Boolean(optionalEnv("INNGEST_EVENT_KEY"));
+
   const jiraSites = Array.isArray(jira?.metadata?.sites)
     ? (jira?.metadata?.sites as Array<{ id: string; name: string; url: string }>)
     : [];
@@ -75,6 +85,9 @@ export default async function SettingsPage({
         <p className="mt-4 rounded-md border border-teal-200 bg-teal-50 px-3 py-2 text-sm text-teal-900">
           Connected {connected}.
         </p>
+      ) : null}
+      {ran ? (
+        <p className="mt-4 rounded-md border border-teal-200 bg-teal-50 px-3 py-2 text-sm text-teal-900">{ran}</p>
       ) : null}
 
       <div className="mt-8 grid gap-5">
@@ -175,25 +188,31 @@ export default async function SettingsPage({
           ) : null}
         </Card>
 
-        <Card title="Jobs" connected={Boolean(optionalEnv("INNGEST_EVENT_KEY"))}>
+        <Card
+          title="Jobs"
+          connected={scheduled}
+          status={scheduled ? "Scheduled" : "Manual runs"}
+        >
           <p>
-            Ingest runs every six hours. New shipped features are posted to Slack as they appear.
-            Full briefings run Mondays at 15:00 UTC. You can also run them now.
-            Without Inngest keys, these buttons run in-process.
+            {scheduled
+              ? "Ingest runs every six hours and the briefing runs Mondays at 15:00 UTC. You can also run them now."
+              : "No Inngest keys, so nothing is on a schedule yet. These buttons still work — they run immediately in the app."}
           </p>
           <div className="mt-4 flex flex-wrap gap-3">
             <form action={runSync}>
-              <button className="rounded-md bg-ink px-3 py-2 text-white">Sync sources now</button>
+              <PendingButton className={primaryButton} pendingLabel="Syncing…">
+                Sync sources now
+              </PendingButton>
             </form>
             <form action={runShipAlerts}>
-              <button className="rounded-md border border-stone-300 px-3 py-2 text-ink">
+              <PendingButton className={secondaryButton} pendingLabel="Posting…">
                 Post new shipped updates to Slack
-              </button>
+              </PendingButton>
             </form>
             <form action={runBriefing}>
-              <button className="rounded-md border border-stone-300 px-3 py-2 text-ink">
+              <PendingButton className={secondaryButton} pendingLabel="Writing…">
                 Generate briefing
-              </button>
+              </PendingButton>
             </form>
           </div>
         </Card>
