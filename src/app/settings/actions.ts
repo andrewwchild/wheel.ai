@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { getWorkspaceConnection, upsertConnection } from "@/connectors";
 import { requestBriefing, requestIngest } from "@/jobs/inngest";
 import { auth } from "@/lib/auth";
+import { notifyUnnotifiedShippedFeatures } from "@/lib/slack";
 
 async function workspaceId() {
   const session = await auth();
@@ -15,6 +16,13 @@ async function workspaceId() {
 export async function runSync() {
   const id = await workspaceId();
   await requestIngest(id);
+  revalidatePath("/features");
+  revalidatePath("/settings");
+}
+
+export async function runShipAlerts() {
+  const id = await workspaceId();
+  await notifyUnnotifiedShippedFeatures(id);
   revalidatePath("/features");
   revalidatePath("/settings");
 }

@@ -1,5 +1,5 @@
 import { WebClient, type KnownBlock } from "@slack/web-api";
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { getDb } from "@/db";
 import { connections, features, type Feature } from "@/db/schema";
 import type { NormalizedFeature } from "@/connectors/types";
@@ -177,6 +177,36 @@ export async function notifyShippedFeatures(workspaceId: string, items: Normaliz
     }
   }
   return { posted, skipped: false as const };
+}
+
+function toNormalized(feature: Feature): NormalizedFeature {
+  return {
+    source: feature.source as NormalizedFeature["source"],
+    externalId: feature.externalId,
+    title: feature.title,
+    summary: feature.summary,
+    status: feature.status as NormalizedFeature["status"],
+    sourceUrl: feature.sourceUrl,
+    shippedAt: feature.shippedAt,
+    talkingPoints: feature.talkingPoints,
+  };
+}
+
+export async function notifyUnnotifiedShippedFeatures(workspaceId: string) {
+  const db = getDb();
+  const rows = await db.query.features.findMany({
+    where: and(
+      eq(features.workspaceId, workspaceId),
+      eq(features.status, "shipped"),
+      eq(features.audience, "sales"),
+      isNull(features.slackNotifiedAt),
+    ),
+  });
+  const cutoff = Date.now() - 36 * 60 * 60 * 1000;
+  const items = rows
+    .filter((row) => !row.shippedAt || row.shippedAt.getTime() >= cutoff)
+    .map(toNormalized);
+  return notifyShippedFeatures(workspaceId, items);
 }
 
 export function shouldNotifyShipped(existing: Feature | undefined, incoming: NormalizedFeature) {

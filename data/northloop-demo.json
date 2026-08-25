@@ -39,6 +39,86 @@
   "features": [
     {
       "source": "github",
+      "externalId": "gh:rel:slack-bot-mention",
+      "title": "@Northloop in any Slack channel",
+      "summary": "Customers @mention the Northloop bot to check remaining usage, the latest invoice, or quote status without leaving the channel.",
+      "status": "shipped",
+      "audience": "sales",
+      "sourceUrl": "https://github.com/northloop/app/releases/tag/slack-bot-v1",
+      "daysAgo": 0,
+      "notifySlack": true,
+      "talkingPoints": "In the prospect's Slack, type @Northloop remaining usage. This is the product, not an AE workflow. Lead with it on Slack-heavy deals."
+    },
+    {
+      "source": "github",
+      "externalId": "gh:pr:2018-budget-caps",
+      "title": "Live usage budget caps",
+      "summary": "Admins set a monthly usage cap. The bill and the product home screen show remaining drawdown in real time, not after the invoice.",
+      "status": "shipped",
+      "audience": "sales",
+      "sourceUrl": "https://github.com/northloop/billing/pull/2018",
+      "daysAgo": 0,
+      "notifySlack": true,
+      "talkingPoints": "Open the customer admin, set a cap, burn usage in the sandbox, and watch remaining drop. Finance buyers stop asking for a spreadsheet forecast."
+    },
+    {
+      "source": "github",
+      "externalId": "gh:pr:2024-self-serve-plan",
+      "title": "Self-serve plan changes",
+      "summary": "Existing customers upgrade seats or add a product from billing settings. No ticket, no AE-built quote for the obvious expansion.",
+      "status": "shipped",
+      "audience": "sales",
+      "sourceUrl": "https://github.com/northloop/billing/pull/2024",
+      "daysAgo": 0,
+      "notifySlack": true,
+      "talkingPoints": "Show the customer billing page, add a product, confirm. Position AEs on net-new and exceptions, not on every seat add."
+    },
+    {
+      "source": "github",
+      "externalId": "gh:rel:invoice-explain",
+      "title": "Invoice lines that explain themselves",
+      "summary": "Each usage line on the invoice opens the events that produced it. Buyers stop reconciling CSV exports against the PDF.",
+      "status": "shipped",
+      "audience": "sales",
+      "sourceUrl": "https://github.com/northloop/billing/releases/tag/invoice-explain",
+      "daysAgo": 0,
+      "notifySlack": true,
+      "talkingPoints": "Click a usage line, land on events. This is the objection-handler for 'your billing is a black box.'"
+    },
+    {
+      "source": "github",
+      "externalId": "gh:pr:2031-customer-slack-alerts",
+      "title": "Budget-threshold alerts in the customer's Slack",
+      "summary": "When a workspace hits 80% or 100% of a usage cap, Northloop posts to a channel the customer chose — not only to the AE.",
+      "status": "shipped",
+      "audience": "sales",
+      "sourceUrl": "https://github.com/northloop/app/pull/2031",
+      "daysAgo": 0,
+      "notifySlack": true,
+      "talkingPoints": "Pair with the @Northloop bot. The customer sees the warning where they already work. This is a product alert, not a sales ping."
+    },
+    {
+      "source": "jira",
+      "externalId": "NL-2201",
+      "title": "File a billing question from the Slack thread",
+      "summary": "The bot turns a thread into a billing ticket with the invoice and usage snapshot attached.",
+      "status": "in_progress",
+      "audience": "sales",
+      "sourceUrl": "https://northloop.atlassian.net/browse/NL-2201",
+      "talkingPoints": "In flight. Safe to mention as the next step after @Northloop. Do not say customers can file tickets from Slack today."
+    },
+    {
+      "source": "jira",
+      "externalId": "NL-2210",
+      "title": "Standup usage brief from the bot",
+      "summary": "Ask the bot to summarize this week's usage for a channel standup: top meters, cap risk, and anomalies.",
+      "status": "upcoming",
+      "audience": "sales",
+      "sourceUrl": "https://northloop.atlassian.net/browse/NL-2210",
+      "talkingPoints": "Roadmap. Do not demo it. The live story is @mention plus budget alerts."
+    },
+    {
+      "source": "github",
       "externalId": "gh:rel:2.18-maps",
       "title": "Mutual action plans in the deal room",
       "summary": "Buyers and AEs share a live checklist of legal, security, and rollout steps instead of a buried spreadsheet.",
@@ -54,7 +134,7 @@
       "title": "Two-way Salesforce opportunity sync",
       "summary": "Amount, stage, next step, and close date write back to Salesforce within a minute. No nightly CSV.",
       "status": "shipped",
-      "audience": "sales",
+      "audience": "internal",
       "sourceUrl": "https://github.com/northloop/gtm/pull/1842",
       "daysAgo": 5,
       "talkingPoints": "Edit stage in Northloop, flip to Salesforce, and it is already there. Ops teams stop asking whether the CRM is source of truth."
@@ -120,7 +200,7 @@
       "title": "Forecast categories that match Salesforce",
       "summary": "Pipeline, best case, and commit use the same labels RevOps already reports to the board.",
       "status": "shipped",
-      "audience": "sales",
+      "audience": "internal",
       "sourceUrl": "https://github.com/northloop/gtm/releases/tag/forecast-v2",
       "daysAgo": 18,
       "talkingPoints": "CROs will ask this. We did not invent a fourth forecast language. Call this out when a RevOps buyer is in the room."
@@ -142,7 +222,7 @@
       "title": "Saved pipeline views for AEs",
       "summary": "Pin filters for closing-this-month, stuck in legal, and expansion-only and reopen them in one click.",
       "status": "shipped",
-      "audience": "sales",
+      "audience": "internal",
       "sourceUrl": "https://github.com/northloop/gtm/pull/1652",
       "daysAgo": 24,
       "talkingPoints": "Monday pipeline review starts on a saved view, not a rebuilt filter. Demo: pin, refresh, still there."
@@ -227,7 +307,7 @@
       "title": "Territory rebalance wizard",
       "summary": "RevOps can drag accounts between territories and preview quota impact before publish.",
       "status": "in_progress",
-      "audience": "sales",
+      "audience": "internal",
       "sourceUrl": "https://northloop.atlassian.net/browse/NL-1912",
       "talkingPoints": "Ops-heavy buyers care. Skip on a first AE demo unless they run a large team."
     },

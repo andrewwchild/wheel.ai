@@ -4,7 +4,7 @@ import { isJiraConfigured } from "@/connectors/jira";
 import { AppShell, requireSession } from "@/components/app-shell";
 import { isSlackConfigured, listSlackChannels } from "@/lib/slack";
 import { optionalEnv } from "@/lib/env";
-import { runBriefing, runSync, saveJiraSite, saveSlackChannel } from "./actions";
+import { runBriefing, runShipAlerts, runSync, saveJiraSite, saveSlackChannel } from "./actions";
 
 function Card({
   title,
@@ -175,9 +175,14 @@ export default async function SettingsPage({
             Full briefings run Mondays at 15:00 UTC. You can also run them now.
             Without Inngest keys, these buttons run in-process.
           </p>
-          <div className="mt-4 flex gap-3">
+          <div className="mt-4 flex flex-wrap gap-3">
             <form action={runSync}>
               <button className="rounded-md bg-ink px-3 py-2 text-white">Sync sources now</button>
+            </form>
+            <form action={runShipAlerts}>
+              <button className="rounded-md border border-stone-300 px-3 py-2 text-ink">
+                Post new shipped updates to Slack
+              </button>
             </form>
             <form action={runBriefing}>
               <button className="rounded-md border border-stone-300 px-3 py-2 text-ink">

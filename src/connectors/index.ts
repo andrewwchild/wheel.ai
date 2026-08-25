@@ -4,7 +4,7 @@ import { connections, features } from "@/db/schema";
 import type { NormalizedFeature, SourceConnector } from "./types";
 import { githubConnector } from "./github";
 import { jiraConnector } from "./jira";
-import { notifyShippedFeatures, shouldNotifyShipped } from "@/lib/slack";
+import { notifyShippedFeatures, notifyUnnotifiedShippedFeatures, shouldNotifyShipped } from "@/lib/slack";
 
 const connectors: Record<string, SourceConnector> = {
   github: githubConnector,
@@ -163,6 +163,12 @@ export async function ingestWorkspace(workspaceId: string, since?: Date) {
     }
   }
 
-  const slack = await notifyShippedFeatures(workspaceId, newlyShipped);
-  return { count, errors, connections: workspaceConnections.length, slackPosted: slack.posted };
+  const slackFromIngest = await notifyShippedFeatures(workspaceId, newlyShipped);
+  const slackPending = await notifyUnnotifiedShippedFeatures(workspaceId);
+  return {
+    count,
+    errors,
+    connections: workspaceConnections.length,
+    slackPosted: slackFromIngest.posted + slackPending.posted,
+  };
 }

@@ -102,7 +102,11 @@ def seed_demo(conn) -> str:
             insert into connections (workspace_id, provider, metadata)
             values (%(workspace_id)s, %(provider)s, %(metadata)s)
             on conflict (workspace_id, provider) do update
-              set metadata = excluded.metadata, updated_at = now()
+              set metadata = case
+                when connections.encrypted_access_token is not null then connections.metadata
+                else excluded.metadata
+              end,
+              updated_at = now()
             """,
             {
                 "workspace_id": workspace_id,
@@ -113,7 +117,10 @@ def seed_demo(conn) -> str:
 
     for feature in catalog["features"]:
         shipped_at = utc_days_ago(feature.get("daysAgo"))
-        slack_at = shipped_at if feature["status"] == "shipped" and (feature.get("daysAgo") or 99) <= 21 else None
+        if feature.get("notifySlack"):
+            slack_at = None
+        else:
+            slack_at = shipped_at if feature["status"] == "shipped" and (feature.get("daysAgo") or 99) <= 21 else None
         conn.execute(
             """
             insert into features (
@@ -134,7 +141,7 @@ def seed_demo(conn) -> str:
               talking_points = excluded.talking_points,
               raw = excluded.raw,
               last_seen_at = now(),
-              slack_notified_at = excluded.slack_notified_at,
+              slack_notified_at = coalesce(features.slack_notified_at, excluded.slack_notified_at),
               updated_at = now()
             """,
             {
