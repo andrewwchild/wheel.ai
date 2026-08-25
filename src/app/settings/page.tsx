@@ -159,9 +159,10 @@ export default async function SettingsPage({
           </p>
           <p className="mt-3">
             From Slack, anyone can run <code className="text-ink">/wheel faq usage caps</code>,{" "}
-            <code className="text-ink">/wheel collateral</code>, mention the bot, or press the
-            buttons on a ship alert. The write-up is posted as a thread comment in the channel so
-            the whole team can use it, and it is saved to Content.
+            <code className="text-ink">/wheel collateral</code>, or press the buttons on a ship
+            alert. Slack blocks slash commands inside threads, so in a thread mention the bot
+            instead: <code className="text-ink">@Wheel collateral usage caps</code>. The write-up is
+            posted as a thread comment so the whole team can use it, and it is saved to Content.
           </p>
           {isSlackConfigured() ? (
             <a href="/api/slack/install" className="mt-4 inline-block rounded-md bg-ink px-3 py-2 text-white no-underline">

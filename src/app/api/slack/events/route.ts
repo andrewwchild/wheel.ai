@@ -1,7 +1,11 @@
-import { NextRequest, NextResponse } from "next/server";
-import { fulfillSlackContentRequest, parseContentKind } from "@/lib/slack-content";
+import { NextRequest, NextResponse, after } from "next/server";
+import { fulfillSlackContentRequest, parseContentRequest } from "@/lib/slack-content";
 import { verifySlackSignature } from "@/lib/slack-verify";
 import { findWorkspaceIdBySlackTeam, postSlackMessage } from "@/lib/slack";
+
+// Slack needs a reply within 3s, so the write happens in after(). That work
+// still counts against the function timeout.
+export const maxDuration = 60;
 
 type SlackEvent = {
   type?: string;
@@ -21,7 +25,7 @@ type EventPayload = {
 };
 
 const helpText =
-  "Mention me with `faq <feature>` or `collateral <feature>` and I will post the write-up in this thread.";
+  "Mention me with `faq <feature>` or `collateral <feature>` and I will post the write-up right here in this thread.";
 
 export async function POST(request: NextRequest) {
   const rawBody = await request.text();
@@ -48,27 +52,33 @@ export async function POST(request: NextRequest) {
   if (!workspaceId) return NextResponse.json({ ok: true });
 
   const threadTs = event.thread_ts ?? event.ts;
-  const words = (event.text ?? "")
-    .replace(/<@[^>]+>/g, " ")
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean);
-  const kind = parseContentKind(words[0] ?? "");
+  const parsed = parseContentRequest(event.text ?? "");
 
-  if (!kind) {
-    void postSlackMessage(workspaceId, helpText, undefined, { channelId, threadTs }).catch(
-      () => undefined,
+  if (!parsed) {
+    after(
+      postSlackMessage(workspaceId, helpText, undefined, { channelId, threadTs }).catch(
+        () => undefined,
+      ),
     );
     return NextResponse.json({ ok: true });
   }
 
-  void fulfillSlackContentRequest({
-    workspaceId,
-    channelId,
-    threadTs,
-    kind,
-    query: words.slice(1).join(" ").trim() || undefined,
-  }).catch(() => undefined);
+  after(
+    fulfillSlackContentRequest({
+      workspaceId,
+      channelId,
+      threadTs,
+      kind: parsed.kind,
+      query: parsed.query,
+    }).catch(async (error) => {
+      await postSlackMessage(
+        workspaceId,
+        `I could not finish that write-up: ${error instanceof Error ? error.message : "unknown error"}`,
+        undefined,
+        { channelId, threadTs },
+      ).catch(() => undefined);
+    }),
+  );
 
   return NextResponse.json({ ok: true });
 }

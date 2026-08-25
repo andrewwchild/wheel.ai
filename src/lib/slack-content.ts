@@ -123,7 +123,7 @@ function featurePickerBlocks(kind: DocumentKind, rows: Feature[]): KnownBlock[] 
       type: "section",
       text: {
         type: "mrkdwn",
-        text: `Which feature should I write ${label} for? The result is posted as a thread comment this channel can open.`,
+        text: `Which feature should I write ${label} for? The result is posted as a thread comment in this channel.`,
       },
       accessory: {
         type: "static_select",
@@ -213,18 +213,74 @@ export async function fulfillSlackContentRequest(input: {
   );
 }
 
+const kindPatterns: Array<{ kind: DocumentKind; pattern: RegExp }> = [
+  {
+    kind: "collateral",
+    pattern: /\b(sales collateral|collateral|sales asset|one[- ]?pager|battle ?card|enablement)\b/i,
+  },
+  {
+    kind: "faq",
+    pattern: /\b(faqs?|help article|help doc(?:ument)?s?|help cent(?:er|re)|article)\b/i,
+  },
+];
+
+// Words people wrap a request in. Only stripped from the edges, so a feature
+// title like "Usage caps for teams" survives intact.
+const fillerWords = new Set([
+  "a", "an", "the", "for", "on", "about", "of", "please", "pls", "can", "you",
+  "could", "would", "write", "created", "create", "make", "generate", "draft",
+  "build", "me", "us", "i", "need", "want", "get", "some", "and", "to", "do",
+  "hey", "hi", "thanks", "wheel",
+]);
+
+function cleanQuery(value: string) {
+  const words = value
+    .split(/\s+/)
+    .map((word) => word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, ""))
+    .filter(Boolean);
+  while (words.length && fillerWords.has(words[0].toLowerCase())) words.shift();
+  while (words.length && fillerWords.has(words[words.length - 1].toLowerCase())) words.pop();
+  const query = words.join(" ");
+  return query || undefined;
+}
+
+/**
+ * Pulls a content kind and feature name out of free-form text, so both
+ * "collateral Ledger Sync" and "can you write sales collateral for Ledger Sync?"
+ * resolve the same way.
+ */
+export function parseContentRequest(text: string) {
+  const cleaned = text.replace(/<@[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  if (!cleaned) return null;
+
+  let best: { kind: DocumentKind; index: number; length: number } | null = null;
+  for (const { kind, pattern } of kindPatterns) {
+    const match = pattern.exec(cleaned);
+    if (!match) continue;
+    if (!best || match.index < best.index) {
+      best = { kind, index: match.index, length: match[0].length };
+    }
+  }
+  if (!best) return null;
+
+  // The feature name usually trails the keyword ("collateral for Ledger Sync"),
+  // but tolerate it leading ("Ledger Sync collateral").
+  const before = cleanQuery(cleaned.slice(0, best.index));
+  const trailing = cleanQuery(cleaned.slice(best.index + best.length));
+  return { kind: best.kind, query: trailing ?? before };
+}
+
 export function parseSlashText(text: string) {
   const trimmed = text.trim();
-  if (!trimmed || trimmed === "help") {
+  if (!trimmed || /^help$/i.test(trimmed)) {
     return { help: true as const };
   }
-  const parts = trimmed.split(/\s+/);
-  const kind = parseContentKind(parts[0] ?? "");
-  if (!kind) {
+  const parsed = parseContentRequest(trimmed);
+  if (!parsed) {
     return { help: true as const };
   }
-  return { help: false as const, kind, query: parts.slice(1).join(" ").trim() };
+  return { help: false as const, kind: parsed.kind, query: parsed.query };
 }
 
 export const slashHelpText =
-  "Use `/wheel faq [feature]` or `/wheel collateral [feature]`. I post the result as a thread comment so the channel can reuse it. Leave the feature name off to pick from a list.";
+  "Use `/wheel faq [feature]` or `/wheel collateral [feature]`, and I post the write-up in the channel so everyone can reuse it. Slack blocks slash commands inside threads — in a thread, mention me instead: `@Wheel collateral [feature]`. Leave the feature name off to pick from a list.";

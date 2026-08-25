@@ -1,7 +1,11 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { fulfillSlackContentRequest, parseSlashText, slashHelpText } from "@/lib/slack-content";
 import { verifySlackSignature } from "@/lib/slack-verify";
-import { findWorkspaceIdBySlackTeam } from "@/lib/slack";
+import { findWorkspaceIdBySlackTeam, postSlackMessage } from "@/lib/slack";
+
+// Slack needs a reply within 3s, so the write happens in after(). That work
+// still counts against the function timeout.
+export const maxDuration = 60;
 
 export async function POST(request: NextRequest) {
   const rawBody = await request.text();
@@ -32,12 +36,21 @@ export async function POST(request: NextRequest) {
     });
   }
 
-  void fulfillSlackContentRequest({
-    workspaceId,
-    channelId,
-    kind: parsed.kind,
-    query: parsed.query || undefined,
-  }).catch(() => undefined);
+  after(
+    fulfillSlackContentRequest({
+      workspaceId,
+      channelId,
+      kind: parsed.kind,
+      query: parsed.query,
+    }).catch(async (error) => {
+      await postSlackMessage(
+        workspaceId,
+        `I could not finish that write-up: ${error instanceof Error ? error.message : "unknown error"}`,
+        undefined,
+        { channelId },
+      ).catch(() => undefined);
+    }),
+  );
 
   const label = parsed.kind === "faq" ? "FAQ / help article" : "sales collateral";
   return NextResponse.json({
