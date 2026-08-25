@@ -116,12 +116,18 @@ From [developer.atlassian.com](https://developer.atlassian.com):
 
 Without a key, briefings are a structured fallback from the stored features.
 
-### Inngest (production schedules)
+### Inngest (optional, for scheduled runs)
+
+Without Inngest keys, nothing runs on a schedule. Sync, ship alerts, and briefings
+run inline when triggered from Settings, from Slack, or from the UI. That is the
+supported setup for demos.
+
+To put jobs on a schedule instead:
 
 - Serve path: `APP_URL/api/inngest`
 - Set `INNGEST_EVENT_KEY` and `INNGEST_SIGNING_KEY`
 
-Default schedules:
+Default schedules once keys are present:
 
 - Ingest every 6 hours
 - Briefing every Monday at 15:00 UTC

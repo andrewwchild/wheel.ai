@@ -7,6 +7,9 @@ import { AppShell, requireSession } from "@/components/app-shell";
 import { ContentActions } from "@/components/content-actions";
 import { CopyButton } from "@/components/copy-button";
 
+// Content generation runs an LLM call inline, past the default function timeout.
+export const maxDuration = 60;
+
 function FaqView({ payload }: { payload: FaqPayload }) {
   return (
     <>

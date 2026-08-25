@@ -7,6 +7,9 @@ import { isSlackConfigured, listSlackChannels } from "@/lib/slack";
 import { optionalEnv } from "@/lib/env";
 import { runBriefing, runShipAlerts, runSync, saveJiraSite, saveSlackChannel } from "./actions";
 
+// Sync and briefing run inline, past the default function timeout.
+export const maxDuration = 60;
+
 const primaryButton =
   "rounded-md bg-ink px-3 py-2 text-white disabled:opacity-60";
 const secondaryButton =

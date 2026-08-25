@@ -7,6 +7,9 @@ import { AppShell, requireSession } from "@/components/app-shell";
 import { ContentActions } from "@/components/content-actions";
 import { AudienceBadge, StatusBadge } from "@/components/status-badge";
 
+// Content generation runs an LLM call inline, past the default function timeout.
+export const maxDuration = 60;
+
 export default async function FeatureDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const session = await requireSession();
   const { id } = await params;

@@ -6,6 +6,9 @@ import { AppShell, requireSession } from "@/components/app-shell";
 import { ContentActions } from "@/components/content-actions";
 import { AudienceBadge, StatusBadge } from "@/components/status-badge";
 
+// Content generation runs an LLM call inline, past the default function timeout.
+export const maxDuration = 60;
+
 const statusFilters = [
   { href: "/features", label: "All", status: undefined },
   { href: "/features?status=shipped", label: "Shipped", status: "shipped" },
