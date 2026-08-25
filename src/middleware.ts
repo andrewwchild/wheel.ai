@@ -10,6 +10,8 @@ const publicPrefixes = [
   "/api/inngest",
   "/api/github/webhook",
   "/api/slack/events",
+  "/api/slack/commands",
+  "/api/slack/interactive",
   "/api/health",
 ];
 

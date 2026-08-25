@@ -13,7 +13,7 @@ export function isSlackConfigured() {
 export function slackAuthorizeUrl(state: string) {
   const params = new URLSearchParams({
     client_id: requireEnv("SLACK_CLIENT_ID"),
-    scope: "channels:read,groups:read,channels:join,chat:write",
+    scope: "channels:read,groups:read,channels:join,chat:write,commands,app_mentions:read",
     redirect_uri: `${appUrl()}/api/slack/callback`,
     state,
   });
@@ -84,9 +84,14 @@ export async function listSlackChannels(workspaceId: string) {
   return channels.sort((a, b) => a.name.localeCompare(b.name));
 }
 
-export async function postSlackMessage(workspaceId: string, text: string, blocks?: KnownBlock[]) {
+export async function postSlackMessage(
+  workspaceId: string,
+  text: string,
+  blocks?: KnownBlock[],
+  options?: { channelId?: string; threadTs?: string },
+) {
   const { client, connection } = await slackClient(workspaceId);
-  const channelId = connection.metadata?.channelId;
+  const channelId = options?.channelId ?? connection.metadata?.channelId;
   if (typeof channelId !== "string" || !channelId) {
     throw new Error("No Slack channel selected");
   }
@@ -99,10 +104,24 @@ export async function postSlackMessage(workspaceId: string, text: string, blocks
     channel: channelId,
     text,
     blocks,
+    thread_ts: options?.threadTs,
     mrkdwn: true,
     unfurl_links: false,
   });
   return { channelId, ts: result.ts };
+}
+
+export async function findWorkspaceIdBySlackTeam(teamId?: string) {
+  const db = getDb();
+  const rows = await db.query.connections.findMany({
+    where: eq(connections.provider, "slack"),
+  });
+  if (rows.length === 0) return null;
+  if (teamId) {
+    const match = rows.find((row) => row.metadata?.teamId === teamId);
+    if (match) return match.workspaceId;
+  }
+  return rows[0]?.workspaceId ?? null;
 }
 
 function clip(value: string | null | undefined, max = 280) {
@@ -115,7 +134,7 @@ function escapeMrkdwn(value: string) {
   return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 }
 
-export function shippedFeatureSlackPayload(feature: NormalizedFeature) {
+export function shippedFeatureSlackPayload(feature: NormalizedFeature, featureId?: string) {
   const summary = clip(feature.summary || feature.talkingPoints);
   const sourceLabel = feature.source === "github" ? "GitHub" : feature.source === "jira" ? "Jira" : feature.source;
   const link = feature.sourceUrl;
@@ -146,6 +165,26 @@ export function shippedFeatureSlackPayload(feature: NormalizedFeature) {
     },
   ];
 
+  if (featureId) {
+    blocks.push({
+      type: "actions",
+      elements: [
+        {
+          type: "button",
+          action_id: "wheel_create_faq",
+          text: { type: "plain_text", text: "Create FAQ / help article" },
+          value: `faq:${featureId}`,
+        },
+        {
+          type: "button",
+          action_id: "wheel_create_collateral",
+          text: { type: "plain_text", text: "Create sales collateral" },
+          value: `collateral:${featureId}`,
+        },
+      ],
+    });
+  }
+
   return { text, blocks };
 }
 
@@ -156,12 +195,20 @@ export async function notifyShippedFeatures(workspaceId: string, items: Normaliz
     return { posted: 0, skipped: true as const };
   }
 
+  const db = getDb();
   let posted = 0;
   for (const item of items) {
     try {
-      const payload = shippedFeatureSlackPayload(item);
+      const row = await db.query.features.findFirst({
+        where: and(
+          eq(features.workspaceId, workspaceId),
+          eq(features.source, item.source),
+          eq(features.externalId, item.externalId),
+        ),
+      });
+      const payload = shippedFeatureSlackPayload(item, row?.id);
       await postSlackMessage(workspaceId, payload.text, payload.blocks);
-      await getDb()
+      await db
         .update(features)
         .set({ slackNotifiedAt: new Date(), updatedAt: new Date() })
         .where(

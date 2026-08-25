@@ -84,11 +84,21 @@ Users install the app on the product org or selected repos from Settings. Wheel 
 ### Slack app
 
 - Redirect URL: `APP_URL/api/slack/callback`
-- Bot scopes: `channels:read`, `groups:read`, `channels:join`, `chat:write`
-- Events URL (optional url verification): `APP_URL/api/slack/events`
+- Bot scopes: `channels:read`, `groups:read`, `channels:join`, `chat:write`, `commands`, `app_mentions:read`
+- Events URL: `APP_URL/api/slack/events`, subscribe to `app_mention`
+- Interactivity Request URL: `APP_URL/api/slack/interactive`
+- Slash command `/wheel` → `APP_URL/api/slack/commands`
 - Set `SLACK_CLIENT_ID`, `SLACK_CLIENT_SECRET`, `SLACK_SIGNING_SECRET`
 
 Invite the bot to the briefing channel after connecting.
+
+From Slack, anyone in the channel can ask for enablement:
+
+- `/wheel faq usage caps` or `/wheel collateral slack bot`
+- `@Wheel faq budget caps`
+- **Create FAQ / help article** and **Create sales collateral** buttons on each ship alert
+
+The write-up is posted as a **thread reply in the channel**, not a private message, so the whole team can read and reuse it. It is also saved to the **Content** library in the web app.
 
 ### Jira Cloud OAuth 2.0 (3LO)
 

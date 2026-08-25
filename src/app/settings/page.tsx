@@ -141,6 +141,12 @@ export default async function SettingsPage({
             and Jira issues that move to Done), and also posts the weekly demo/roadmap briefing.
             Invite the Wheel bot to that channel.
           </p>
+          <p className="mt-3">
+            From Slack, anyone can run <code className="text-ink">/wheel faq usage caps</code>,{" "}
+            <code className="text-ink">/wheel collateral</code>, mention the bot, or press the
+            buttons on a ship alert. The write-up is posted as a thread comment in the channel so
+            the whole team can use it, and it is saved to Content.
+          </p>
           {isSlackConfigured() ? (
             <a href="/api/slack/install" className="mt-4 inline-block rounded-md bg-ink px-3 py-2 text-white no-underline">
               {slack ? "Reconnect Slack" : "Connect Slack"}
